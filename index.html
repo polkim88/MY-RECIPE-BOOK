@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MY RECIPE BOOK - 나만의 레시피 아카이브</title>
+<style>
+/* =========================================================
+   1. 디자인 토큰 (색상 / 모서리 / 그림자)
+   ========================================================= */
+:root{
+  --bg:#FBF6EC;          /* 따뜻한 아이보리 */
+  --card:#FFFFFF;        /* 카드 */
+  --beige:#EADCC2;       /* 베이지 */
+  --beige-soft:#F4EBD9;
+  --brown:#8B5E3C;       /* 포인트 브라운 */
+  --brown-dark:#5E3F27;
+  --text:#2E2B29;        /* 짙은 차콜 */
+  --muted:#8A8178;
+  --line:#E9DFCC;
+  --star:#E0A030;
+  --danger:#B5483A;
+  --radius:18px;
+  --shadow:0 6px 20px rgba(94,63,39,.10);
+  --shadow-sm:0 2px 8px rgba(94,63,39,.08);
+  --serif:"Noto Serif KR","Nanum Myeongjo","Batang",Georgia,serif;
+  --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;font-size:16px}
+body.lock{overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--text)}
+img{display:block;max-width:100%}
+.hidden{display:none!important}
+
+/* 공통 버튼 */
+.btn{border:1px solid var(--line);background:#fff;color:var(--brown-dark);padding:10px 16px;border-radius:999px;font-size:15px;font-weight:600;transition:background .15s}
+.btn:hover{background:var(--beige-soft)}
+.btn.primary{background:var(--brown);border-color:var(--brown);color:#fff}
+.btn.primary:hover{background:var(--brown-dark)}
+.btn.danger{color:var(--danger);border-color:#E7C9C3}
+.btn.danger:hover{background:#FBEDEA}
+.btn.ghost{background:transparent;border-style:dashed}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.lg{padding:14px 26px;font-size:17px}
+
+/* =========================================================
+   2. 상단바 / 레이아웃
+   ========================================================= */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(251,246,236,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.brand{font-family:var(--serif);font-weight:800;letter-spacing:.14em;font-size:20px;color:var(--brown-dark);margin-right:auto}
+.desk-nav{display:flex;gap:4px}
+.desk-nav button{background:none;border:0;padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:600;font-size:15px}
+.desk-nav button.active,.desk-nav button:hover{background:var(--beige-soft);color:var(--brown-dark)}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 120px}
+
+/* 히어로 */
+.hero{background:linear-gradient(135deg,var(--beige-soft),#fff);border:1px solid var(--line);border-radius:28px;padding:36px 32px;box-shadow:var(--shadow-sm);margin-bottom:22px}
+.hero .eyebrow{font-size:13px;letter-spacing:.2em;color:var(--brown);font-weight:700}
+.hero h1{font-family:var(--serif);font-size:clamp(26px,4.6vw,40px);line-height:1.25;margin:8px 0 10px;color:var(--brown-dark)}
+.hero p{margin:0 0 20px;color:var(--muted);font-size:16px}
+
+/* 통계 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+.stat b{display:block;font-family:var(--serif);font-size:28px;color:var(--brown)}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* 검색 / 카테고리 / 정렬 */
+.controls{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.ctl-row{display:flex;gap:10px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;padding:13px 16px 13px 44px;border:1px solid var(--line);border-radius:999px;background:#fff;outline:none}
+.search input:focus{border-color:var(--brown);box-shadow:0 0 0 3px rgba(139,94,60,.12)}
+.search::before{content:"🔍";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.6}
+.sort{padding:12px 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--brown-dark);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600}
+.chip.active{background:var(--brown);border-color:var(--brown);color:#fff}
+.result-info{color:var(--muted);font-size:14px;margin:0 0 12px}
+
+/* 카드 그리드 (2~4열) */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
+@media(min-width:1080px){.grid{grid-template-columns:repeat(4,1fr);gap:22px}}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;border:1px solid var(--line);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card .ph{position:relative;aspect-ratio:4/3;background:var(--beige-soft)}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .fav{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:18px;box-shadow:var(--shadow-sm);line-height:1}
+.card .badge{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--brown-dark)}
+.badge.s-cooked{color:#3E7B4F}.badge.s-recook{color:#B5742A}
+.badge.sample{position:absolute;left:10px;bottom:10px;top:auto;background:rgba(94,63,39,.85);color:#fff}
+.card .body{padding:12px 14px 14px}
+.card h3{margin:0 0 4px;font-family:var(--serif);font-size:17px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);gap:6px}
+.stars{color:var(--star);letter-spacing:1px;white-space:nowrap}
+.stars .off{color:#DCD2C0}
+
+/* 빈 화면 */
+.empty{text-align:center;padding:60px 20px;background:#fff;border:1px dashed var(--beige);border-radius:var(--radius);color:var(--muted)}
+.empty .big{font-size:44px;margin-bottom:8px}
+.empty p{margin:6px 0 18px}
+
+/* =========================================================
+   3. 모바일 하단 메뉴
+   ========================================================= */
+.bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center;box-shadow:0 -4px 16px rgba(94,63,39,.08)}
+.bottom-nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;color:var(--muted);font-weight:600}
+.bottom-nav button .ic{font-size:20px}
+.bottom-nav button.active{color:var(--brown)}
+.bottom-nav .plus{flex:none}
+.bottom-nav .plus span{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin-top:-26px;border-radius:50%;background:var(--brown);color:#fff;font-size:28px;box-shadow:var(--shadow)}
+@media(max-width:720px){
+  .bottom-nav{display:flex}
+  .desk-nav,#addBtnTop{display:none}
+  .hero{padding:26px 20px}
+  .wrap{padding:16px 14px 110px}
+}
+
+/* =========================================================
+   4. 모달 공통 (상세 / 등록·수정 / 설정 / 확인창)
+   ========================================================= */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(46,43,41,.5);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:30px 14px}
+.overlay.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:760px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative;margin:auto 0}
+.sheet.narrow{max-width:520px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.sheet-head h2{margin:0;font-family:var(--serif);font-size:20px;color:var(--brown-dark)}
+.x-btn{border:0;background:var(--beige-soft);width:36px;height:36px;border-radius:50%;font-size:16px;color:var(--brown-dark)}
+.sheet-body{padding:20px 22px 24px}
+.sheet-foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:14px 22px;display:flex;gap:10px;justify-content:flex-end;border-radius:0 0 24px 24px}
+@media(max-width:720px){
+  .overlay{padding:0}
+  .sheet{border-radius:0;min-height:100vh;max-width:none}
+  .sheet.narrow{min-height:0;border-radius:24px;margin:auto 14px}
+  .sheet-foot{border-radius:0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  #dialogModal{align-items:center;padding:14px}
+}
+
+/* 상세 */
+.d-hero{position:relative;aspect-ratio:16/10;background:var(--beige-soft);border-radius:24px 24px 0 0;overflow:hidden}
+.d-hero img{width:100%;height:100%;object-fit:cover}
+.d-hero .x-btn{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.92);box-shadow:var(--shadow-sm)}
+@media(max-width:720px){.d-hero{border-radius:0}}
+.d-body{padding:22px}
+.d-title{font-family:var(--serif);font-size:clamp(24px,4vw,32px);margin:0 0 8px;color:var(--brown-dark);line-height:1.25}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:13px;padding:4px 12px;border-radius:999px;background:var(--beige-soft);color:var(--brown-dark);font-weight:600}
+.tag.s-cooked{background:#E4F1E7;color:#3E7B4F}.tag.s-recook{background:#FBEBD3;color:#A9651D}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px}
+.info{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.info small{display:block;color:var(--muted);font-size:12px}
+.info b{font-size:16px}
+.d-sec{margin-top:26px}
+.d-sec h3{font-family:var(--serif);font-size:20px;color:var(--brown-dark);margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.scaler{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:14px;font-weight:600}
+.scaler button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px}
+.ing-list,.step-list{list-style:none;margin:0;padding:0}
+.ing-list li{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font-size:19px;cursor:pointer}
+.ing-list .q{color:var(--brown);font-weight:700;white-space:nowrap}
+.step-list li{display:flex;gap:14px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;cursor:pointer}
+.step-list .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--brown);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.step-list .t{font-size:19px;line-height:1.7;white-space:pre-wrap;word-break:keep-all}
+.step-list img{margin-top:10px;border-radius:12px;max-height:260px;object-fit:cover}
+.ing-list li.done,.step-list li.done{opacity:.45;text-decoration:line-through}
+.note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;white-space:pre-wrap;margin-bottom:10px}
+.note small{display:block;color:var(--brown);font-weight:700;margin-bottom:4px}
+.rate-btns button{border:0;background:none;font-size:26px;color:#DCD2C0;padding:0 2px}
+.rate-btns button.on{color:var(--star)}
+
+/* 폼 */
+.fsec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.fsec h3{margin:0 0 14px;font-family:var(--serif);color:var(--brown-dark);font-size:18px}
+.fld{display:block;margin-bottom:14px}
+.fld>span{display:block;font-size:13px;font-weight:700;color:var(--brown-dark);margin-bottom:6px}
+.fld input,.fld select,.fld textarea,.ing-row input,.step-row textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#FFFDF8;outline:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.ing-row input:focus,.step-row textarea:focus{border-color:var(--brown);box-shadow:0 0 0 3px rgba(139,94,60,.12)}
+.fld textarea{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:480px){.row3{grid-template-columns:1fr 1fr}.row3 .fld:first-child{grid-column:1/-1}}
+.photo-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.photo-prev{width:150px;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--beige-soft);border:1px solid var(--line)}
+.photo-prev img{width:100%;height:100%;object-fit:cover}
+.photo-btns{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.photo-btns small{color:var(--muted)}
+.ing-row{display:grid;grid-template-columns:3fr 1.2fr 1.4fr 38px;gap:8px;margin-bottom:8px}
+.ing-row .del,.step-row .del{border:0;background:var(--beige-soft);border-radius:10px;color:var(--danger);font-size:15px}
+.step-row{display:grid;grid-template-columns:32px 1fr 38px;gap:10px;margin-bottom:12px}
+.step-row .n{width:32px;height:32px;border-radius:50%;background:var(--brown);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-top:6px}
+.step-photo{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.step-photo img{width:80px;height:60px;object-fit:cover;border-radius:10px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:100px;padding:12px;border:1px solid var(--line);background:#fff;border-radius:14px;font-weight:600;color:var(--brown-dark)}
+.seg button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+
+/* 설정 */
+.set-grp{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.set-grp h4{margin:0 0 6px;font-family:var(--serif);color:var(--brown-dark)}
+.set-grp p{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.set-grp .btns{display:flex;flex-wrap:wrap;gap:8px}
+.bar{height:10px;background:var(--beige-soft);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--brown)}
+
+/* 확인창 */
+#dialogMsg{font-size:17px;margin:0 0 18px;white-space:pre-line}
+#dialogBtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#dialogModal{z-index:70}
+
+/* 토스트 */
+.toast-box{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:420px}
+.toast{background:rgba(46,43,41,.94);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;box-shadow:var(--shadow)}
+.toast.err{background:var(--danger)}
+</style>
+</head>
+<body>
+
+<!-- ===================== 상단바 ===================== -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">MY RECIPE BOOK</div>
+    <nav class="desk-nav">
+      <button data-nav="home" class="active">홈</button>
+      <button data-nav="fav">즐겨찾기</button>
+      <button data-nav="data">백업·설정</button>
+    </nav>
+    <button class="btn primary" id="addBtnTop">+ 레시피 추가</button>
+  </div>
+</header>
+
+<!-- ===================== 메인 ===================== -->
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">MY RECIPE BOOK · 나만의 레시피 아카이브</div>
+    <h1>내가 만들고, 맛있었던 요리들</h1>
+    <p>SNS에서 발견한 요리를 저장하고 나만의 맛으로 기록하세요.</p>
+    <button class="btn primary lg" id="addBtnHero">+ 레시피 추가</button>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><b id="stTotal">0</b><span>전체 레시피</span></div>
+    <div class="stat"><b id="stCooked">0</b><span>만들어 본 요리</span></div>
+    <div class="stat"><b id="stFav">0</b><span>즐겨찾기</span></div>
+  </section>
+
+  <section class="controls">
+    <div class="ctl-row">
+      <div class="search"><input id="searchInput" type="search" placeholder="요리 이름, 재료, 메모 검색" autocomplete="off"></div>
+      <select id="sortSel" class="sort" aria-label="정렬">
+        <option value="recent">최근 등록순</option>
+        <option value="name">가나다순</option>
+        <option value="rating">별점 높은 순</option>
+        <option value="count">많이 만들어 본 순</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <p class="result-info" id="resultInfo"></p>
+  <section class="grid" id="grid"></section>
+  <section id="emptyBox"></section>
+</main>
+
+<!-- ===================== 모바일 하단 메뉴 ===================== -->
+<nav class="bottom-nav">
+  <button data-nav="home" class="active"><span class="ic">🏠</span>홈</button>
+  <button data-nav="fav"><span class="ic">♥</span>즐겨찾기</button>
+  <button class="plus" id="addBtnBottom" aria-label="레시피 추가"><span>+</span></button>
+  <button data-nav="data"><span class="ic">⚙️</span>백업·설정</button>
+</nav>
+
+<!-- ===================== 상세 모달 ===================== -->
+<div class="overlay" id="detailModal"><div class="sheet" id="detailSheet"></div></div>
+
+<!-- ===================== 등록/수정 모달 ===================== -->
+<div class="overlay" id="formModal">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="formTitle">레시피 추가</h2><button class="x-btn" id="formX" aria-label="닫기">✕</button></div>
+    <div class="sheet-body" id="formBody"></div>
+    <div class="sheet-foot">
+      <button class="btn" id="formCancel">취소</button>
+      <button class="btn primary" id="formSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 백업·설정 모달 ===================== -->
+<div class="overlay" id="settingsModal">
+  <div class="sheet">
+    <div class="sheet-head"><h2>백업 · 설정</h2><button class="x-btn" data-close="settingsModal" aria-label="닫기">✕</button></div>
+    <div class="sheet-body" id="settingsBody"></div>
+  </div>
+</div>
+
+<!-- ===================== 확인창 ===================== -->
+<div class="overlay" id="dialogModal" style="align-items:center">
+  <div class="sheet narrow"><div class="sheet-body">
+    <p id="dialogMsg"></p><div id="dialogBtns"></div>
+  </div></div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+<datalist id="unitList">
+  <option>개</option><option>마리</option><option>큰술</option><option>작은술</option><option>컵</option>
+  <option>g</option><option>kg</option><option>ml</option><option>L</option><option>대</option>
+  <option>쪽</option><option>줌</option><option>꼬집</option><option>봉지</option><option>모</option>
+  <option>알</option><option>장</option><option>캔</option><option>적당량</option>
+</datalist>
+
+<script>
+/* =========================================================
+   A. 상수 / 유틸
+   ========================================================= */
+const CATEGORIES = ['한식','양식','중식','일식','분식','간식·디저트','기타'];
+const SOURCES    = {youtube:'유튜브', instagram:'인스타그램', etc:'기타'};
+const DIFFS      = ['쉬움','보통','어려움'];
+const STATUS     = {saved:'저장만 함', cooked:'만들어 봄', recook:'재요리 추천'};
+const CAT_EMOJI  = {'한식':'🍲','양식':'🍝','중식':'🥟','일식':'🍣','분식':'🍢','간식·디저트':'🍰','기타':'🍽️'};
+const ALLOWED_IMG = ['image/jpeg','image/png','image/webp'];
+
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const todayStr = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+
+/* 이미지 src 안전 검사 (data:image 또는 http(s)만 허용) */
+function safeImg(src){ return (typeof src==='string' && /^(data:image\/|https?:\/\/)/i.test(src)) ? src : ''; }
+
+/* 사진이 없을 때 보여줄 기본 이미지 (SVG) */
+function placeholderImg(category){
+  const e = CAT_EMOJI[category] || '🍽️';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4EBD9"/><stop offset="1" stop-color="#E5D2B0"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="400" y="330" font-size="150" text-anchor="middle">${e}</text><text x="400" y="440" font-size="30" text-anchor="middle" fill="#8B5E3C" font-family="sans-serif" letter-spacing="6">MY RECIPE BOOK</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const photoOf = (r) => safeImg(r.photo) || placeholderImg(r.category);
+
+/* 별점 문자열 */
+function starsHTML(n){
+  n = Number(n)||0; let h='';
+  for(let i=1;i<=5;i++) h += i<=n ? '★' : '<span class="off">★</span>';
+  return `<span class="stars" aria-label="별점 ${n}점">${h}</span>`;
+}
+
+/* 토스트 알림 */
+function toast(msg, isErr=false){
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err' : '');
+  el.textContent = msg;
+  $('#toastBox').appendChild(el);
+  setTimeout(()=>el.remove(), isErr ? 4200 : 2200);
+}
+
+/* =========================================================
+   B. 데이터 계층  (★ Supabase 전환 시 이 부분만 교체)
+   ---------------------------------------------------------
+   - RecipeRepo : 레시피 데이터 저장소 (list / upsert / remove / replaceAll)
+   - ImageService : 사진 업로드 (upload / remove)
+   - 모든 함수는 async 로 만들어 두어, Supabase(비동기)로 바꿔도 호출부 수정이 거의 없음
+   ========================================================= */
+const STORAGE_KEY = 'myrecipebook.recipes.v1';
+const META_KEY    = 'myrecipebook.meta.v1';
+
+const RecipeRepo = {
+  _read(){
+    try{ const a = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+    catch(e){ return []; }
+  },
+  _write(arr){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+    catch(e){ const err = new Error('QUOTA'); err.quota = true; throw err; }
+  },
+  async list(){ return this._read(); },
+  async upsert(recipe){
+    const arr = this._read(); const i = arr.findIndex(r=>r.id===recipe.id);
+    if(i>-1) arr[i] = recipe; else arr.push(recipe);
+    this._write(arr); return recipe;
+  },
+  async remove(id){ this._write(this._read().filter(r=>r.id!==id)); },
+  async replaceAll(arr){ this._write(arr); }
+};
+
+const ImageService = {
+  /* 지금은 브라우저에서 리사이즈·압축 후 dataURL(문자열)을 반환 → recipe.photo 에 저장
+     Supabase Storage 전환 시: supabase.storage.from('recipe-photos').upload(...) 후 공개 URL을 반환 */
+  async upload(file, maxSize=1200, quality=0.8){ return await compressImage(file, maxSize, quality); },
+  async remove(url){ /* localStorage 방식은 따로 지울 파일이 없음. Storage 전환 시 파일 삭제 호출 */ }
+};
+
+const Meta = {
+  get(){ try{ return JSON.parse(localStorage.getItem(META_KEY)||'{}'); }catch(e){ return {}; } },
+  set(o){ try{ localStorage.setItem(META_KEY, JSON.stringify({...this.get(), ...o})); }catch(e){} }
+};
+
+/* ---------- 이미지 처리 (리사이즈 + JPEG 압축) ---------- */
+function validateImageFile(file){
+  const okType = ALLOWED_IMG.includes(file.type);
+  const okExt  = /\.(jpe?g|png|webp)$/i.test(file.name||'');
+  return okType || (!file.type && okExt);
+}
+function loadImage(file){
+  return new Promise((res, rej)=>{
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = ()=>{ URL.revokeObjectURL(url); res(img); };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error('IMG')); };
+    img.src = url;
+  });
+}
+async function compressImage(file, max, q){
+  const img = await loadImage(file);
+  let w = img.naturalWidth, h = img.naturalHeight;
+  const s = Math.min(1, max/Math.max(w,h)); w = Math.round(w*s); h = Math.round(h*s);
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
+  return c.toDataURL('image/jpeg', q);
+}
+function pickImage(){
+  return new Promise(res=>{
+    const i = document.createElement('input'); i.type='file';
+    i.accept = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
+    i.onchange = ()=>res(i.files && i.files[0] || null);
+    i.click();
+  });
+}
+
+/* ---------- 데이터 정규화 (가져오기/수정 시 항상 같은 형태로 맞춤) ---------- */
+function normalize(r){
+  r = r || {};
+  const num = (v, d=0) => { const n = Number(v); return isFinite(n) && n>=0 ? n : d; };
+  return {
+    id: r.id || uid(),
+    title: String(r.title || '이름 없는 레시피').slice(0,80),
+    category: CATEGORIES.includes(r.category) ? r.category : '기타',
+    source: SOURCES[r.source] ? r.source : 'etc',
+    url: typeof r.url==='string' ? r.url : '',
+    photo: typeof r.photo==='string' ? r.photo : '',
+    cookTime: num(r.cookTime),
+    difficulty: DIFFS.includes(r.difficulty) ? r.difficulty : '보통',
+    servings: num(r.servings, 1) || 1,
+    ingredients: (Array.isArray(r.ingredients)?r.ingredients:[]).map(i=>({name:String(i.name||''),qty:String(i.qty??''),unit:String(i.unit||'')})),
+    steps: (Array.isArray(r.steps)?r.steps:[]).map(s=>({text:String(s.text||''),photo:typeof s.photo==='string'?s.photo:''})),
+    rating: Math.min(5, Math.max(0, Math.round(num(r.rating)))),
+    cookedDate: typeof r.cookedDate==='string' ? r.cookedDate : '',
+    cookCount: Math.round(num(r.cookCount)),
+    review: String(r.review||''), improvements: String(r.improvements||''), tips: String(r.tips||''),
+    status: STATUS[r.status] ? r.status : 'saved',
+    favorite: !!r.favorite,
+    isSample: !!r.isSample,
+    createdAt: num(r.createdAt, Date.now()), updatedAt: num(r.updatedAt, Date.now())
+  };
+}
+
+/* =========================================================
+   C. 샘플 데이터 (isSample:true → 실제 데이터와 구분, 설정에서 삭제 가능)
+   ========================================================= */
+function makeSamples(){
+  const now = Date.now(), day = 86400000;
+  const I = (name,qty,unit)=>({name,qty:String(qty),unit});
+  return [
+    { id:'sample-dakbokkeum', title:'매콤 닭볶음탕', category:'한식', source:'youtube', url:'https://www.youtube.com/',
+      cookTime:50, difficulty:'보통', servings:3,
+      ingredients:[I('닭볶음탕용 닭',1,'마리'),I('감자',2,'개'),I('양파',1,'개'),I('대파',1,'대'),I('고춧가루',3,'큰술'),I('고추장',1,'큰술'),I('진간장',4,'큰술'),I('설탕',1,'큰술'),I('다진 마늘',1,'큰술'),I('물',600,'ml')],
+      steps:[
+        {text:'닭은 흐르는 물에 씻고 끓는 물에 3분 데쳐 기름기와 잡내를 빼요.',photo:''},
+        {text:'감자와 양파는 큼직하게 썰고, 대파는 어슷썰기 해요.',photo:''},
+        {text:'고춧가루, 고추장, 간장, 설탕, 다진 마늘을 섞어 양념장을 만들어요.',photo:''},
+        {text:'냄비에 닭과 양념장, 물을 넣고 센 불에서 끓이다 끓어오르면 중불로 줄여 20분 졸여요.',photo:''},
+        {text:'감자와 양파를 넣고 15분 더 끓인 뒤 대파를 올려 마무리해요.',photo:''}],
+      rating:5, cookedDate:todayStr(), cookCount:3,
+      review:'국물이 칼칼하고 감자가 푹 익어서 밥이랑 최고였음. 가족들이 또 해달라고 함.',
+      improvements:'조금 더 칼칼하게 청양고추 2개 추가해 보기.', tips:'닭을 데칠 때 소주 한 큰술을 넣으면 잡내가 더 줄어요.',
+      status:'cooked', favorite:true, isSample:true, createdAt:now-day*1 },
+    { id:'sample-shrimp-pasta', title:'새우 크림 파스타', category:'양식', source:'instagram', url:'https://www.instagram.com/',
+      cookTime:30, difficulty:'쉬움', servings:2,
+      ingredients:[I('스파게티면',200,'g'),I('손질 새우',10,'마리'),I('생크림',200,'ml'),I('우유',100,'ml'),I('마늘',5,'쪽'),I('양파',0.5,'개'),I('파마산 치즈가루',3,'큰술'),I('소금',1,'작은술'),I('후추',1,'꼬집')],
+      steps:[
+        {text:'끓는 소금물에 스파게티면을 8분 삶고, 면수 한 컵은 남겨 두어요.',photo:''},
+        {text:'팬에 올리브유를 두르고 편 썬 마늘과 다진 양파를 볶아 향을 내요.',photo:''},
+        {text:'새우를 넣고 겉이 분홍색이 될 때까지 볶은 뒤 잠시 덜어 두어요.',photo:''},
+        {text:'같은 팬에 생크림과 우유를 붓고 약불에서 끓이다 치즈가루를 넣어 풀어 줘요.',photo:''},
+        {text:'면과 새우를 넣고 면수로 농도를 맞추고 소금·후추로 간해요.',photo:''}],
+      rating:4, cookedDate:todayStr(), cookCount:2,
+      review:'소스가 꾸덕하고 고소했음. 새우를 미리 덜어 두니 식감이 탱글했음.',
+      improvements:'살짝 느끼해서 레몬즙이나 페퍼론치노를 넣어 보기.', tips:'생크림은 센 불에서 끓이면 분리되니 약불로.',
+      status:'recook', favorite:false, isSample:true, createdAt:now-day*2 },
+    { id:'sample-kimchi-rice', title:'김치볶음밥', category:'한식', source:'youtube', url:'https://www.youtube.com/',
+      cookTime:15, difficulty:'쉬움', servings:1,
+      ingredients:[I('밥',1.5,'공기'),I('잘 익은 김치',1,'컵'),I('대파',0.5,'대'),I('식용유',2,'큰술'),I('고춧가루',0.5,'큰술'),I('간장',1,'큰술'),I('참기름',1,'큰술'),I('계란',1,'개')],
+      steps:[
+        {text:'팬에 식용유를 두르고 대파를 볶아 파기름을 내요.',photo:''},
+        {text:'송송 썬 김치와 고춧가루를 넣고 김치가 투명해질 때까지 볶아요.',photo:''},
+        {text:'밥과 간장을 넣고 센 불에서 골고루 볶아요.',photo:''},
+        {text:'불을 끄고 참기름을 두른 뒤 계란프라이를 올려요.',photo:''}],
+      rating:4, cookedDate:todayStr(), cookCount:5,
+      review:'자취 생활 필수 메뉴. 김치를 충분히 볶는 게 포인트.', improvements:'', tips:'김치 국물을 한 큰술 넣으면 감칠맛이 올라가요.',
+      status:'cooked', favorite:true, isSample:true, createdAt:now-day*3 },
+    { id:'sample-tteokbokki', title:'국물 떡볶이', category:'분식', source:'instagram', url:'https://www.instagram.com/',
+      cookTime:25, difficulty:'쉬움', servings:2,
+      ingredients:[I('떡볶이떡',400,'g'),I('사각 어묵',3,'장'),I('대파',1,'대'),I('멸치 육수',500,'ml'),I('고추장',2,'큰술'),I('고춧가루',2,'큰술'),I('설탕',2,'큰술'),I('간장',1,'큰술'),I('삶은 계란',2,'개')],
+      steps:[
+        {text:'떡은 찬물에 10분 담가 두고, 어묵과 대파는 먹기 좋게 썰어요.',photo:''},
+        {text:'육수에 고추장, 고춧가루, 설탕, 간장을 풀어 끓여요.',photo:''},
+        {text:'국물이 끓으면 떡과 어묵을 넣고 8~10분 끓여요.',photo:''},
+        {text:'대파와 삶은 계란을 넣고 2분 더 끓여 마무리해요.',photo:''}],
+      rating:0, cookedDate:'', cookCount:0,
+      review:'', improvements:'', tips:'',
+      status:'saved', favorite:false, isSample:true, createdAt:now-day*4 }
+  ].map(normalize);
+}
+
+/* =========================================================
+   D. 앱 상태
+   ========================================================= */
+const state = { recipes:[], query:'', category:'전체', sort:'recent', view:'home' };
+
+/* 저장 래퍼 : 성공하면 state 갱신, 저장 공간 부족이면 안내 */
+async function persist(recipe){
+  try{
+    await RecipeRepo.upsert(recipe);
+    const i = state.recipes.findIndex(r=>r.id===recipe.id);
+    if(i>-1) state.recipes[i]=recipe; else state.recipes.push(recipe);
+    return true;
+  }catch(e){ storageError(e); return false; }
+}
+function storageError(e){
+  if(e && e.quota) toast('저장 공간이 가득 찼어요. 사진을 줄이거나 백업 후 정리해 주세요.', true);
+  else toast('저장 중 오류가 발생했어요.', true);
+}
+async function patchRecipe(id, patch){
+  const r = state.recipes.find(x=>x.id===id); if(!r) return false;
+  return persist({...r, ...patch, updatedAt:Date.now()});
+}
+
+/* =========================================================
+   E. 모달 관리
+   ========================================================= */
+const modalStack = [];
+function showModal(el){ el.classList.add('open'); if(!modalStack.includes(el)) modalStack.push(el); document.body.classList.add('lock'); }
+function hideModal(el){
+  el.classList.remove('open');
+  const i = modalStack.indexOf(el); if(i>-1) modalStack.splice(i,1);
+  if(!modalStack.length) document.body.classList.remove('lock');
+}
+const detailModal=$('#detailModal'), formModal=$('#formModal'), settingsModal=$('#settingsModal'), dialogModal=$('#dialogModal');
+
+/* 선택창/확인창 (Promise 반환) */
+let dialogResolve = null;
+function choice(message, buttons){
+  return new Promise(res=>{
+    dialogResolve = res;
+    $('#dialogMsg').textContent = message;
+    const box = $('#dialogBtns'); box.innerHTML = '';
+    buttons.forEach(b=>{
+      const btn = document.createElement('button');
+      btn.className = 'btn ' + (b.cls||''); btn.textContent = b.label;
+      btn.onclick = ()=>{ hideModal(dialogModal); dialogResolve=null; res(b.value); };
+      box.appendChild(btn);
+    });
+    showModal(dialogModal);
+  });
+}
+const confirmBox = (msg, okLabel='확인', danger=false) =>
+  choice(msg, [{label:'취소',value:false},{label:okLabel,value:true,cls:danger?'danger':'primary'}]);
+function cancelDialog(){ hideModal(dialogModal); if(dialogResolve){ const r=dialogResolve; dialogResolve=null; r(null); } }
+
+/* ESC / 배경 클릭 */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape' || !modalStack.length) return;
+  const top = modalStack[modalStack.length-1];
+  if(top===dialogModal) cancelDialog();
+  else if(top===formModal) requestCloseForm();
+  else hideModal(top);
+});
+[detailModal, settingsModal, dialogModal].forEach(m=>m.addEventListener('mousedown', e=>{
+  if(e.target!==m) return;
+  if(m===dialogModal) cancelDialog(); else hideModal(m);
+}));
+$$('[data-close]').forEach(b=>b.addEventListener('click', ()=>hideModal($('#'+b.dataset.close))));
+
+/* =========================================================
+   F. 메인 화면 렌더링 (통계 / 카테고리 / 카드 목록)
+   ========================================================= */
+function renderStats(){
+  const rs = state.recipes;
+  $('#stTotal').textContent  = rs.length;
+  $('#stCooked').textContent = rs.filter(r=>r.status!=='saved' || r.cookCount>0).length;
+  $('#stFav').textContent    = rs.filter(r=>r.favorite).length;
+}
+function renderChips(){
+  const cats = ['전체', ...CATEGORIES];
+  $('#chips').innerHTML = cats.map(c=>`<button class="chip ${state.category===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+}
+function getFiltered(){
+  const q = state.query.trim().toLowerCase();
+  let list = state.recipes.filter(r=>{
+    if(state.view==='fav' && !r.favorite) return false;
+    if(state.category!=='전체' && r.category!==state.category) return false;
+    if(!q) return true;
+    const hay = [r.title, r.review, r.improvements, r.tips, ...r.ingredients.map(i=>i.name)].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  const by = {
+    recent: (a,b)=>b.createdAt-a.createdAt,
+    name:   (a,b)=>a.title.localeCompare(b.title,'ko'),
+    rating: (a,b)=>b.rating-a.rating || b.createdAt-a.createdAt,
+    count:  (a,b)=>b.cookCount-a.cookCount || b.createdAt-a.createdAt
+  }[state.sort];
+  return list.sort(by);
+}
+function renderGrid(){
+  const list = getFiltered();
+  const grid = $('#grid'), empty = $('#emptyBox');
+  $('#resultInfo').textContent = state.recipes.length ? `${state.view==='fav'?'즐겨찾기 ':''}레시피 ${list.length}개` : '';
+  if(!list.length){
+    grid.innerHTML = '';
+    if(!state.recipes.length){
+      empty.innerHTML = `<div class="empty"><div class="big">📖</div><b>아직 저장된 레시피가 없어요</b><p>SNS에서 본 맛있는 요리를 첫 레시피로 기록해 보세요.</p><button class="btn primary" data-act="add">+ 레시피 추가</button></div>`;
+    }else if(state.view==='fav' && !state.query && state.category==='전체'){
+      empty.innerHTML = `<div class="empty"><div class="big">♡</div><b>즐겨찾기한 레시피가 없어요</b><p>카드의 하트를 눌러 자주 만드는 요리를 모아 보세요.</p></div>`;
+    }else{
+      empty.innerHTML = `<div class="empty"><div class="big">🔎</div><b>조건에 맞는 레시피가 없어요</b><p>검색어나 카테고리를 바꿔 보세요.</p></div>`;
+    }
+    return;
+  }
+  empty.innerHTML = '';
+  grid.innerHTML = list.map(r=>`
+    <article class="card" data-id="${esc(r.id)}">
+      <div class="ph">
+        <img src="${esc(photoOf(r))}" alt="${esc(r.title)}" loading="lazy">
+        <span class="badge s-${r.status}">${STATUS[r.status]}</span>
+        ${r.isSample?'<span class="badge sample">샘플</span>':''}
+        <button class="fav" data-fav="${esc(r.id)}" aria-label="즐겨찾기">${r.favorite?'❤️':'🤍'}</button>
+      </div>
+      <div class="body">
+        <h3>${esc(r.title)}</h3>
+        <div class="meta"><span>${esc(r.category)}${r.cookCount?` · ${r.cookCount}회`:''}</span>${starsHTML(r.rating)}</div>
+      </div>
+    </article>`).join('');
+}
+function renderHome(){ renderStats(); renderChips(); renderGrid(); }
+
+/* 이벤트: 카드 클릭 / 하트 / 카테고리 / 검색 / 정렬 */
+$('#grid').addEventListener('click', async e=>{
+  const fav = e.target.closest('[data-fav]');
+  if(fav){ e.stopPropagation(); await toggleFavorite(fav.dataset.fav); return; }
+  const card = e.target.closest('.card'); if(card) openDetail(card.dataset.id);
+});
+$('#emptyBox').addEventListener('click', e=>{ if(e.target.closest('[data-act="add"]')) openForm(); });
+$('#chips').addEventListener('click', e=>{
+  const b = e.target.closest('[data-cat]'); if(!b) return;
+  state.category = b.dataset.cat; renderChips(); renderGrid();
+});
+let searchTimer;
+$('#searchInput').addEventListener('input', e=>{
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>{ state.query = e.target.value; renderGrid(); }, 150);
+});
+$('#sortSel').addEventListener('change', e=>{ state.sort = e.target.value; renderGrid(); });
+
+/* 내비게이션 (PC 상단 / 모바일 하단 공용) */
+function setNav(name){
+  if(name==='data'){ openSettings(); return; }
+  state.view = name; // home | fav
+  $$('[data-nav]').forEach(b=>b.classList.toggle('active', b.dataset.nav===name));
+  renderGrid(); window.scrollTo({top:0, behavior:'smooth'});
+}
+$$('[data-nav]').forEach(b=>b.addEventListener('click', ()=>setNav(b.dataset.nav)));
+['#addBtnTop','#addBtnHero','#addBtnBottom'].forEach(s=>$(s).addEventListener('click', ()=>openForm()));
+
+/* =========================================================
+   G. 즐겨찾기 / 요리 완료 / 삭제 (공통 동작)
+   ========================================================= */
+async function toggleFavorite(id){
+  const r = state.recipes.find(x=>x.id===id); if(!r) return;
+  if(await patchRecipe(id, {favorite:!r.favorite})){
+    renderHome();
+    if(detailModal.classList.contains('open') && currentId===id) renderDetail();
+    toast(!r.favorite ? '즐겨찾기에 추가했어요 ❤️' : '즐겨찾기를 해제했어요');
+  }
+}
+async function markCooked(id){
+  const r = state.recipes.find(x=>x.id===id); if(!r) return;
+  const count = r.cookCount + 1;
+  if(await patchRecipe(id, {status:'cooked', cookCount:count, cookedDate:todayStr()})){
+    renderHome(); renderDetail();
+    toast(`요리 완료! 이 레시피는 ${count}번째 도전이에요 🍳`);
+  }
+}
+async function deleteRecipe(id){
+  const r = state.recipes.find(x=>x.id===id); if(!r) return;
+  if(!(await confirmBox(`'${r.title}' 레시피를 삭제할까요?\n삭제한 레시피는 복구할 수 없어요.`, '삭제', true))) return;
+  try{
+    await RecipeRepo.remove(id);
+    await ImageService.remove(r.photo);
+    state.recipes = state.recipes.filter(x=>x.id!==id);
+    hideModal(detailModal); renderHome(); toast('레시피를 삭제했어요');
+  }catch(e){ storageError(e); }
+}
+
+/* =========================================================
+   H. 레시피 상세 (모달)
+   ========================================================= */
+let currentId = null, servingsNow = 1;
+
+function parseQty(s){
+  s = String(s||'').trim(); if(!s) return null;
+  const m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if(m) return +m[1] + m[2]/m[3];
+  const f = s.match(/^(\d+)\/(\d+)$/);        if(f) return f[1]/f[2];
+  return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null;
+}
+function scaleQty(q, factor){
+  const n = parseQty(q); if(n===null) return q;
+  return String(Math.round(n*factor*100)/100);
+}
+function safeUrl(u){
+  if(!u) return ''; try{ const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; }catch(e){ return ''; }
+}
+
+function openDetail(id){
+  const r = state.recipes.find(x=>x.id===id); if(!r) return;
+  currentId = id; servingsNow = r.servings || 1;
+  renderDetail(); showModal(detailModal);
+  detailModal.scrollTop = 0;
+}
+function renderDetail(){
+  const r = state.recipes.find(x=>x.id===currentId); if(!r){ hideModal(detailModal); return; }
+  const url = safeUrl(r.url);
+  const factor = servingsNow / (r.servings||1);
+  const sheet = $('#detailSheet');
+  sheet.innerHTML = `
+    <div class="d-hero"><img src="${esc(photoOf(r))}" alt="${esc(r.title)}"><button class="x-btn" data-d="close" aria-label="닫기">✕</button></div>
+    <div class="d-body">
+      <h2 class="d-title">${esc(r.title)}</h2>
+      <div class="tags">
+        <span class="tag">${esc(r.category)}</span>
+        <span class="tag s-${r.status}">${STATUS[r.status]}</span>
+        <span class="tag">${esc(SOURCES[r.source])}</span>
+        ${r.isSample?'<span class="tag">샘플</span>':''}
+      </div>
+      <div class="rate-btns" id="dRate" title="별점 변경">
+        ${[1,2,3,4,5].map(i=>`<button class="${i<=r.rating?'on':''}" data-rate="${i}" aria-label="${i}점">★</button>`).join('')}
+        <span style="color:var(--muted);font-size:14px;margin-left:6px">${r.rating?r.rating+'점':'별점 주기'}</span>
+      </div>
+      <div class="actions">
+        <button class="btn primary" data-d="cooked">✓ 요리 완료 표시</button>
+        <button class="btn" data-d="fav">${r.favorite?'❤️ 즐겨찾기 해제':'🤍 즐겨찾기'}</button>
+        ${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">▶ 원본 영상 보기</a>`:''}
+        <button class="btn" data-d="edit">✏️ 수정</button>
+        <button class="btn danger" data-d="del">🗑 삭제</button>
+      </div>
+      <div class="info-grid">
+        <div class="info"><small>조리 시간</small><b>${r.cookTime?r.cookTime+'분':'-'}</b></div>
+        <div class="info"><small>난이도</small><b>${esc(r.difficulty)}</b></div>
+        <div class="info"><small>기준 인분</small><b>${r.servings}인분</b></div>
+        <div class="info"><small>만든 횟수</small><b>${r.cookCount}회</b></div>
+        <div class="info"><small>조리 날짜</small><b>${esc(r.cookedDate||'-')}</b></div>
+        <div class="info"><small>요리 상태</small>
+          <select data-d="status" style="border:0;background:none;font-weight:700;font-size:16px;padding:0;outline:none">
+            ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${r.status===k?'selected':''}>${v}</option>`).join('')}
+          </select></div>
+      </div>
+
+      <div class="d-sec">
+        <h3>재료
+          <span class="scaler"><button data-d="minus" aria-label="인분 줄이기">−</button><span>${servingsNow}인분</span><button data-d="plus" aria-label="인분 늘리기">+</button></span>
+        </h3>
+        ${r.ingredients.length ? `<ul class="ing-list">${r.ingredients.map(i=>`
+          <li data-check><span>${esc(i.name)}</span><span class="q">${esc(scaleQty(i.qty,factor))} ${esc(i.unit)}</span></li>`).join('')}</ul>`
+          : '<div class="note">등록된 재료가 없어요.</div>'}
+      </div>
+
+      <div class="d-sec">
+        <h3>조리 순서</h3>
+        ${r.steps.length ? `<ol class="step-list">${r.steps.map((s,i)=>`
+          <li data-check><span class="n">${i+1}</span><div><div class="t">${esc(s.text)}</div>
+          ${safeImg(s.photo)?`<img src="${esc(s.photo)}" alt="${i+1}단계 사진">`:''}</div></li>`).join('')}</ol>`
+          : '<div class="note">등록된 조리 순서가 없어요.</div>'}
+      </div>
+
+      <div class="d-sec">
+        <h3>나만의 기록</h3>
+        ${r.review?`<div class="note"><small>요리 후기</small>${esc(r.review)}</div>`:''}
+        ${r.improvements?`<div class="note"><small>다음에 수정할 사항</small>${esc(r.improvements)}</div>`:''}
+        ${r.tips?`<div class="note"><small>나만의 조리 팁</small>${esc(r.tips)}</div>`:''}
+        ${(!r.review&&!r.improvements&&!r.tips)?'<div class="note">아직 기록이 없어요. 수정 버튼으로 후기를 남겨 보세요.</div>':''}
+      </div>
+    </div>`;
+}
+$('#detailSheet').addEventListener('click', async e=>{
+  const rate = e.target.closest('[data-rate]');
+  if(rate){
+    const v = +rate.dataset.rate; const r = state.recipes.find(x=>x.id===currentId);
+    if(await patchRecipe(currentId, {rating: r.rating===v ? 0 : v})){ renderDetail(); renderHome(); toast('별점을 변경했어요'); }
+    return;
+  }
+  const chk = e.target.closest('[data-check]');
+  if(chk && !e.target.closest('a,button')){ chk.classList.toggle('done'); return; }
+  const b = e.target.closest('[data-d]'); if(!b) return;
+  const r = state.recipes.find(x=>x.id===currentId);
+  switch(b.dataset.d){
+    case 'close': hideModal(detailModal); break;
+    case 'fav':   await toggleFavorite(currentId); break;
+    case 'cooked':await markCooked(currentId); break;
+    case 'edit':  openForm(currentId); break;
+    case 'del':   await deleteRecipe(currentId); break;
+    case 'minus': servingsNow = Math.max(1, servingsNow-1); renderDetail(); break;
+    case 'plus':  servingsNow = Math.min(99, servingsNow+1); renderDetail(); break;
+  }
+});
+$('#detailSheet').addEventListener('change', async e=>{
+  if(e.target.dataset.d==='status'){
+    if(await patchRecipe(currentId, {status:e.target.value})){ renderDetail(); renderHome(); toast('요리 상태를 변경했어요'); }
+  }
+});
+
+/* =========================================================
+   I. 레시피 등록 / 수정 폼
+   ========================================================= */
+let draft = null, editingId = null, formDirty = false;
+
+function blankRecipe(){
+  return normalize({ id:uid(), title:'', category:'한식', source:'youtube', difficulty:'보통', servings:2,
+    ingredients:[{name:'',qty:'',unit:''}], steps:[{text:'',photo:''}], status:'saved', createdAt:Date.now() });
+}
+function openForm(id){
+  editingId = id || null;
+  if(id){ const r = state.recipes.find(x=>x.id===id); if(!r) return; draft = clone(r); }
+  else draft = blankRecipe();
+  if(!draft.ingredients.length) draft.ingredients.push({name:'',qty:'',unit:''});
+  if(!draft.steps.length) draft.steps.push({text:'',photo:''});
+  $('#formTitle').textContent = id ? '레시피 수정' : '레시피 추가';
+  $('#formBody').innerHTML = formHTML();
+  $$('[data-field]', $('#formBody')).forEach(el=>{ el.value = draft[el.dataset.field] ?? ''; });
+  renderMainPhoto(); renderIngredients(); renderSteps(); renderFormStars(); renderStatusSeg();
+  formDirty = false;
+  showModal(formModal); formModal.scrollTop = 0;
+}
+function formHTML(){
+  return `
+  <div class="fsec"><h3>① 기본 정보</h3>
+    <label class="fld"><span>요리 이름 *</span><input data-field="title" maxlength="80" placeholder="예) 매콤 닭볶음탕"></label>
+    <div class="row2">
+      <label class="fld"><span>카테고리</span><select data-field="category">${CATEGORIES.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+      <label class="fld"><span>출처</span><select data-field="source">${Object.entries(SOURCES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+    </div>
+    <label class="fld"><span>원본 영상 URL</span><input data-field="url" type="url" inputmode="url" placeholder="https://www.youtube.com/shorts/..."></label>
+    <div class="fld"><span>대표 음식 사진 (JPG, PNG, WEBP)</span><div id="mainPhotoBox" class="photo-box"></div></div>
+    <div class="row3">
+      <label class="fld"><span>조리 시간(분)</span><input data-field="cookTime" type="number" min="0" inputmode="numeric" placeholder="30"></label>
+      <label class="fld"><span>난이도</span><select data-field="difficulty">${DIFFS.map(d=>`<option>${d}</option>`).join('')}</select></label>
+      <label class="fld"><span>기준 인분</span><input data-field="servings" type="number" min="1" inputmode="numeric" placeholder="2"></label>
+    </div>
+  </div>
+
+  <div class="fsec"><h3>② 재료 등록</h3>
+    <div id="ingList"></div>
+    <button type="button" class="btn ghost sm" data-act="add-ing">+ 재료 추가</button>
+  </div>
+
+  <div class="fsec"><h3>③ 조리 순서</h3>
+    <div id="stepList"></div>
+    <button type="button" class="btn ghost sm" data-act="add-step">+ 단계 추가</button>
+  </div>
+
+  <div class="fsec"><h3>④ 나만의 기록</h3>
+    <div class="fld"><span>맛 평가</span><div class="rate-btns" id="formStars"></div></div>
+    <div class="row2">
+      <label class="fld"><span>직접 만들어 본 날짜</span><input data-field="cookedDate" type="date"></label>
+      <label class="fld"><span>만들어 본 횟수</span><input data-field="cookCount" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <label class="fld"><span>요리 후기</span><textarea data-field="review" placeholder="맛, 식감, 가족 반응 등을 적어 보세요"></textarea></label>
+    <label class="fld"><span>다음에 수정할 사항</span><textarea data-field="improvements" placeholder="예) 설탕 줄이기, 청양고추 추가"></textarea></label>
+    <label class="fld"><span>나만의 조리 팁</span><textarea data-field="tips"></textarea></label>
+  </div>
+
+  <div class="fsec"><h3>⑤ 요리 상태</h3><div class="seg" id="statusSeg"></div></div>`;
+}
+
+/* --- 폼 부분 렌더링 --- */
+function renderMainPhoto(){
+  const p = safeImg(draft.photo);
+  $('#mainPhotoBox').innerHTML = `
+    <div class="photo-prev"><img src="${esc(p || placeholderImg(draft.category))}" alt="미리보기"></div>
+    <div class="photo-btns">
+      <button type="button" class="btn sm" data-act="main-photo">${p?'사진 변경':'사진 선택'}</button>
+      ${p?'<button type="button" class="btn sm danger" data-act="main-photo-del">사진 삭제</button>':''}
+      <small>${p?'':'사진이 없으면 기본 이미지가 표시돼요'}</small>
+    </div>`;
+}
+function renderIngredients(){
+  $('#ingList').innerHTML = draft.ingredients.map((g,i)=>`
+    <div class="ing-row">
+      <input data-ing="${i}" data-k="name" value="${esc(g.name)}" placeholder="재료명 (예: 감자)">
+      <input data-ing="${i}" data-k="qty" value="${esc(g.qty)}" placeholder="수량" inputmode="decimal">
+      <input data-ing="${i}" data-k="unit" value="${esc(g.unit)}" placeholder="단위" list="unitList">
+      <button type="button" class="del" data-act="del-ing" data-i="${i}" aria-label="재료 삭제">✕</button>
+    </div>`).join('');
+}
+function renderSteps(){
+  $('#stepList').innerHTML = draft.steps.map((s,i)=>`
+    <div class="step-row">
+      <div class="n">${i+1}</div>
+      <div>
+        <textarea data-step="${i}" rows="2" placeholder="${i+1}단계 조리 방법을 입력하세요">${esc(s.text)}</textarea>
+        <div class="step-photo">
+          ${safeImg(s.photo)?`<img src="${esc(s.photo)}" alt=""><button type="button" class="btn sm danger" data-act="step-photo-del" data-i="${i}">사진 삭제</button>`:''}
+          <button type="button" class="btn sm" data-act="step-photo" data-i="${i}">📷 ${safeImg(s.photo)?'사진 변경':'사진 첨부'}</button>
+        </div>
+      </div>
+      <button type="button" class="del" data-act="del-step" data-i="${i}" aria-label="단계 삭제">✕</button>
+    </div>`).join('');
+}
+function renderFormStars(){
+  $('#formStars').innerHTML = [1,2,3,4,5].map(i=>`<button type="button" class="${i<=draft.rating?'on':''}" data-act="rate" data-v="${i}" aria-label="${i}점">★</button>`).join('')
+    + `<span style="color:var(--muted);font-size:14px;margin-left:6px">${draft.rating?draft.rating+'점':'선택 안 함'}</span>`;
+}
+function renderStatusSeg(){
+  $('#statusSeg').innerHTML = Object.entries(STATUS).map(([k,v])=>`<button type="button" class="${draft.status===k?'on':''}" data-act="status" data-v="${k}">${v}</button>`).join('');
+}
+
+/* --- 폼 입력 반영 (입력할 때마다 draft 갱신) --- */
+$('#formBody').addEventListener('input', e=>{
+  const t = e.target; formDirty = true;
+  if(t.dataset.field){ draft[t.dataset.field] = t.value; if(t.dataset.field==='category') { /* 기본 이미지 아이콘 갱신 */ if(!draft.photo) renderMainPhoto(); } }
+  else if(t.dataset.ing !== undefined){ draft.ingredients[+t.dataset.ing][t.dataset.k] = t.value; }
+  else if(t.dataset.step !== undefined){ draft.steps[+t.dataset.step].text = t.value; }
+});
+$('#formBody').addEventListener('change', e=>{ if(e.target.dataset.field==='category' && !draft.photo) renderMainPhoto(); });
+
+/* --- 폼 버튼 동작 --- */
+$('#formBody').addEventListener('click', async e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const i = +b.dataset.i;
+  formDirty = true;
+  switch(b.dataset.act){
+    case 'add-ing': draft.ingredients.push({name:'',qty:'',unit:''}); renderIngredients();
+      { const last = $$('[data-k="name"]', $('#ingList')).pop(); last && last.focus(); } break;
+    case 'del-ing': draft.ingredients.splice(i,1); if(!draft.ingredients.length) draft.ingredients.push({name:'',qty:'',unit:''}); renderIngredients(); break;
+    case 'add-step': draft.steps.push({text:'',photo:''}); renderSteps();
+      { const last = $$('textarea', $('#stepList')).pop(); last && last.focus(); } break;
+    case 'del-step': draft.steps.splice(i,1); if(!draft.steps.length) draft.steps.push({text:'',photo:''}); renderSteps(); break;
+    case 'rate': { const v = +b.dataset.v; draft.rating = draft.rating===v ? 0 : v; renderFormStars(); break; }
+    case 'status': draft.status = b.dataset.v; renderStatusSeg(); break;
+    case 'main-photo': await choosePhoto(url=>{ draft.photo = url; renderMainPhoto(); }, 1200, 0.82); break;
+    case 'main-photo-del': draft.photo=''; renderMainPhoto(); break;
+    case 'step-photo': await choosePhoto(url=>{ draft.steps[i].photo = url; renderSteps(); }, 800, 0.75); break;
+    case 'step-photo-del': draft.steps[i].photo=''; renderSteps(); break;
+  }
+});
+async function choosePhoto(apply, max, q){
+  const file = await pickImage(); if(!file) return;
+  if(!validateImageFile(file)){ toast('JPG, JPEG, PNG, WEBP 파일만 올릴 수 있어요.', true); return; }
+  try{ apply(await ImageService.upload(file, max, q)); }
+  catch(e){ toast('이미지를 불러오지 못했어요. 다른 파일을 선택해 주세요.', true); }
+}
+
+/* --- 저장 --- */
+$('#formSave').addEventListener('click', async ()=>{
+  const title = (draft.title||'').trim();
+  if(!title){ toast('요리 이름을 입력해 주세요.', true); $('[data-field="title"]').focus(); return; }
+  let url = (draft.url||'').trim();
+  if(url){
+    if(!/^https?:\/\//i.test(url)) url = 'https://'+url;
+    if(!safeUrl(url)){ toast('원본 영상 URL 형식이 올바르지 않아요.', true); $('[data-field="url"]').focus(); return; }
+  }
+  const rec = normalize({
+    ...draft, title, url,
+    ingredients: draft.ingredients.filter(g=>g.name.trim()).map(g=>({name:g.name.trim(),qty:String(g.qty).trim(),unit:g.unit.trim()})),
+    steps: draft.steps.filter(s=>s.text.trim() || s.photo).map(s=>({text:s.text.trim(),photo:s.photo})),
+    isSample: false, /* 직접 수정·저장한 레시피는 내 데이터로 취급 */
+    updatedAt: Date.now()
+  });
+  if(rec.status!=='saved' && rec.cookCount<1) rec.cookCount = 1; // 만들어 본 상태면 최소 1회
+  if(await persist(rec)){
+    formDirty = false; hideModal(formModal); renderHome();
+    toast(editingId ? '수정이 완료되었어요 ✨' : '레시피가 저장되었어요 🎉');
+    if(editingId && currentId===editingId && detailModal.classList.contains('open')) renderDetail();
+  }
+});
+async function requestCloseForm(){
+  if(formDirty && !(await confirmBox('작성 중인 내용이 있어요.\n저장하지 않고 닫을까요?', '닫기', true))) return;
+  hideModal(formModal);
+}
+$('#formX').addEventListener('click', requestCloseForm);
+$('#formCancel').addEventListener('click', requestCloseForm);
+
+/* =========================================================
+   J. 백업 · 복원 · 설정
+   ========================================================= */
+function openSettings(){ renderSettings(); showModal(settingsModal); }
+function renderSettings(){
+  let bytes = 0; try{ bytes = (localStorage.getItem(STORAGE_KEY)||'').length * 2; }catch(e){}
+  const mb = bytes/1048576, pct = Math.min(100, mb/5*100);
+  const sampleCnt = state.recipes.filter(r=>r.isSample).length;
+  $('#settingsBody').innerHTML = `
+    <div class="set-grp"><h4>저장 공간</h4>
+      <p>브라우저 저장소(localStorage)는 보통 약 5MB까지 쓸 수 있어요. 사진이 많아지면 백업 후 Supabase로 옮기는 것을 추천해요.</p>
+      <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <small style="color:var(--muted)">약 ${mb.toFixed(2)}MB 사용 중 · 레시피 ${state.recipes.length}개</small></div>
+
+    <div class="set-grp"><h4>JSON 내보내기 · 가져오기</h4>
+      <p>레시피 텍스트 데이터만 내보내요(사진 제외, 용량이 작아요).</p>
+      <div class="btns"><button class="btn" data-s="export-lite">JSON 내보내기</button><button class="btn" data-s="import">JSON 가져오기</button></div></div>
+
+    <div class="set-grp"><h4>사진 포함 전체 백업 · 복원</h4>
+      <p>대표 사진과 단계별 사진까지 모두 담은 백업 파일이에요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 꼭 백업하세요.</p>
+      <div class="btns"><button class="btn primary" data-s="export-full">전체 백업 저장</button><button class="btn" data-s="import">백업 파일 복원</button></div></div>
+
+    <div class="set-grp"><h4>샘플 레시피</h4>
+      <p>현재 샘플 레시피 ${sampleCnt}개가 있어요. 샘플은 카드에 '샘플' 표시가 붙고, 내 레시피와 따로 삭제할 수 있어요.</p>
+      <div class="btns"><button class="btn danger" data-s="del-samples" ${sampleCnt?'':'disabled'}>샘플만 삭제</button><button class="btn" data-s="add-samples">샘플 다시 불러오기</button></div></div>
+
+    <div class="set-grp"><h4>전체 초기화</h4>
+      <p>저장된 모든 레시피를 삭제해요. 먼저 백업해 두세요.</p>
+      <div class="btns"><button class="btn danger" data-s="reset">모든 데이터 삭제</button></div></div>`;
+}
+function downloadJSON(filename, obj){
+  const blob = new Blob([JSON.stringify(obj)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function exportData(withPhotos){
+  const recipes = state.recipes.map(r=> withPhotos ? r : {...r, photo:'', steps:r.steps.map(s=>({...s, photo:''}))});
+  downloadJSON(`my-recipe-book-${withPhotos?'full-backup':'recipes'}-${todayStr()}.json`,
+    {app:'my-recipe-book', version:1, exportedAt:new Date().toISOString(), includesPhotos:withPhotos, recipes});
+  toast(withPhotos ? '사진 포함 백업 파일을 저장했어요' : 'JSON 파일을 내보냈어요');
+}
+async function importData(){
+  const input = document.createElement('input'); input.type='file'; input.accept='.json,application/json';
+  input.onchange = async ()=>{
+    const f = input.files && input.files[0]; if(!f) return;
+    let data; try{ data = JSON.parse(await f.text()); }catch(e){ toast('올바른 JSON 파일이 아니에요.', true); return; }
+    const list = Array.isArray(data) ? data : data && data.recipes;
+    if(!Array.isArray(list)){ toast('레시피 데이터를 찾을 수 없어요.', true); return; }
+    const incoming = list.map(normalize);
+    const mode = await choice(`레시피 ${incoming.length}개를 불러왔어요. 어떻게 적용할까요?`, [
+      {label:'취소', value:null},
+      {label:'기존 데이터 교체', value:'replace', cls:'danger'},
+      {label:'합치기', value:'merge', cls:'primary'}]);
+    if(!mode) return;
+    try{
+      let next;
+      if(mode==='replace') next = incoming;
+      else { const map = new Map(state.recipes.map(r=>[r.id,r])); incoming.forEach(r=>map.set(r.id,r)); next = [...map.values()]; }
+      await RecipeRepo.replaceAll(next); state.recipes = next;
+      renderHome(); renderSettings(); toast(`레시피 ${incoming.length}개를 ${mode==='replace'?'복원':'합쳤'}어요`);
+    }catch(e){ storageError(e); }
+  };
+  input.click();
+}
+$('#settingsBody').addEventListener('click', async e=>{
+  const b = e.target.closest('[data-s]'); if(!b) return;
+  try{
+    switch(b.dataset.s){
+      case 'export-lite': exportData(false); break;
+      case 'export-full': exportData(true); break;
+      case 'import': await importData(); break;
+      case 'del-samples':
+        if(await confirmBox('샘플 레시피를 모두 삭제할까요?\n내가 등록한 레시피는 그대로 유지돼요.', '샘플 삭제', true)){
+          const next = state.recipes.filter(r=>!r.isSample);
+          await RecipeRepo.replaceAll(next); state.recipes = next; renderHome(); renderSettings(); toast('샘플 레시피를 삭제했어요');
+        } break;
+      case 'add-samples': {
+        const map = new Map(state.recipes.map(r=>[r.id,r])); makeSamples().forEach(s=>map.set(s.id,s));
+        const next = [...map.values()]; await RecipeRepo.replaceAll(next); state.recipes = next;
+        renderHome(); renderSettings(); toast('샘플 레시피를 불러왔어요'); break; }
+      case 'reset':
+        if(await confirmBox('정말 모든 레시피를 삭제할까요?\n이 작업은 되돌릴 수 없어요.', '모두 삭제', true)){
+          await RecipeRepo.replaceAll([]); state.recipes = []; Meta.set({seeded:true});
+          renderHome(); renderSettings(); toast('모든 데이터를 삭제했어요');
+        } break;
+    }
+  }catch(err){ storageError(err); }
+});
+
+/* =========================================================
+   K. 앱 시작
+   ========================================================= */
+async function init(){
+  let list = await RecipeRepo.list();
+  /* 최초 실행 시에만 샘플 4개를 넣음 (이후 삭제하면 다시 생기지 않음) */
+  if(!Meta.get().seeded && list.length===0){
+    list = makeSamples();
+    try{ await RecipeRepo.replaceAll(list); }catch(e){ /* 저장 실패해도 화면에는 표시 */ }
+  }
+  Meta.set({seeded:true});
+  state.recipes = list.map(normalize);
+  renderHome();
+}
+init();
+</script>
+</body>
+</html>
